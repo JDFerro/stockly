@@ -1,0 +1,18 @@
+<%= form_with model: product, class: "form card" do |f| %>
+  <%= render "shared/errors", record: product %>
+  <div class="form__row">
+    <label class="field"><span>SKU</span><%= f.text_field :sku, required: true, maxlength: 40, class: "mono" %></label>
+    <label class="field"><span>Category</span><%= f.collection_select :category_id, categories, :id, :name, { prompt: "Select…" }, required: true %></label>
+  </div>
+  <label class="field"><span>Name</span><%= f.text_field :name, required: true, maxlength: 120 %></label>
+  <label class="field"><span>Description</span><%= f.text_area :description, rows: 3 %></label>
+  <div class="form__row">
+    <label class="field"><span>Unit price</span><%= f.number_field :unit_price, step: "0.01", min: 0, required: true %></label>
+    <label class="field field--check"><%= f.check_box :active %><span>Active</span></label>
+  </div>
+  <p class="muted">Stock is not edited here. It is derived from the movement ledger on the product page.</p>
+  <div class="actions">
+    <%= f.submit class: "btn btn--primary" %>
+    <%= link_to "Cancel", (product.persisted? ? product : products_path), class: "btn btn--ghost" %>
+  </div>
+<% end %>

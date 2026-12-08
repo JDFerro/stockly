@@ -1,0 +1,21 @@
+# PostgreSQL. Nothing secret lives in this file: the password comes from the environment.
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS", 5) %>
+  host: <%= ENV.fetch("DB_HOST", "localhost") %>
+  port: <%= ENV.fetch("DB_PORT", 5432) %>
+  username: <%= ENV.fetch("DB_USER", "postgres") %>
+  password: <%= ENV["DB_PASSWORD"] %>
+
+development:
+  <<: *default
+  database: stockly_development
+
+test:
+  <<: *default
+  database: stockly_test
+
+production:
+  <<: *default
+  database: stockly_production

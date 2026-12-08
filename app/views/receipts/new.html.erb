@@ -1,0 +1,30 @@
+<% content_for :title, "Receive stock" %>
+<header class="page-head">
+  <div>
+    <h1>Receive stock</h1>
+    <p class="muted">Enter the SKU and quantity. If the product exists, the units are added to its stock; if not, it is created.</p>
+  </div>
+</header>
+
+<%= form_with url: receipts_path, scope: :receipt, class: "form card" do |f| %>
+  <div class="form__row">
+    <label class="field"><span>SKU</span><%= f.text_field :sku, value: @values["sku"], required: true, autofocus: true, maxlength: 40, class: "mono" %></label>
+    <label class="field"><span>Quantity received</span><%= f.number_field :quantity, value: @values["quantity"], min: 1, step: 1, required: true, placeholder: "e.g. 25" %></label>
+  </div>
+  <label class="field"><span>Reference <em>(optional)</em></span><%= f.text_field :reference, value: @values["reference"], maxlength: 120, placeholder: "PO-2026-0043" %></label>
+
+  <h2>Only if the product is new</h2>
+  <p class="muted">When the SKU already exists, the fields below are ignored and the existing product is kept as is.</p>
+  <label class="field"><span>Name</span><%= f.text_field :name, value: @values["name"], maxlength: 120 %></label>
+  <div class="form__row">
+    <label class="field"><span>Category</span>
+      <%= f.collection_select :category_id, @categories, :id, :name, { prompt: "Select…", selected: @values["category_id"] } %></label>
+    <label class="field"><span>Unit price</span><%= f.number_field :unit_price, value: @values["unit_price"], step: "0.01", min: 0 %></label>
+  </div>
+  <label class="field"><span>Description</span><%= f.text_area :description, value: @values["description"], rows: 2 %></label>
+
+  <div class="actions">
+    <%= f.submit "Receive", class: "btn btn--primary" %>
+    <%= link_to "Cancel", products_path, class: "btn btn--ghost" %>
+  </div>
+<% end %>

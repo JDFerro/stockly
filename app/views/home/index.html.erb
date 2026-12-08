@@ -1,0 +1,54 @@
+<% content_for :title, "Dashboard" %>
+<header class="page-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="muted">A live view of your catalog and stock ledger.</p>
+  </div>
+  <%= link_to "+ New product", new_product_path, class: "btn btn--primary" %>
+</header>
+
+<section class="stats">
+  <article class="stat"><span class="stat__label">Products</span><strong class="stat__value"><%= @product_count %></strong><span class="muted"><%= @active_count %> active</span></article>
+  <article class="stat"><span class="stat__label">Units in stock</span><strong class="stat__value"><%= number_with_delimiter(@units_in_stock) %></strong><span class="muted">sum of the ledger</span></article>
+  <article class="stat"><span class="stat__label">Categories</span><strong class="stat__value"><%= @category_count %></strong><span class="muted">organizing the catalog</span></article>
+  <article class="stat"><span class="stat__label">Low stock</span><strong class="stat__value"><%= @low_stock.size %></strong><span class="muted">5 units or fewer</span></article>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <h2>Needs attention</h2>
+    <% if @low_stock.any? %>
+      <ul class="list">
+        <% @low_stock.each do |product| %>
+          <li>
+            <%= link_to product.name, product, class: "list__title" %>
+            <span class="muted"><%= product.category.name %></span>
+            <span class="pill pill--<%= stock_tone(@balances.fetch(product.id, 0)) %>"><%= @balances.fetch(product.id, 0) %> units</span>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="muted">Everything is well stocked.</p>
+    <% end %>
+  </div>
+
+  <div class="card">
+    <h2>Recent movements</h2>
+    <% if @recent.any? %>
+      <ul class="list">
+        <% @recent.each do |movement| %>
+          <li>
+            <span class="dot dot--<%= movement_direction(movement.movement_type) %>"></span>
+            <%= link_to movement.product.name, movement.product, class: "list__title" %>
+            <span class="muted"><%= movement_label(movement.movement_type) %></span>
+            <strong class="<%= movement_direction(movement.movement_type) == 'in' ? 'text-ok' : 'text-danger' %>">
+              <%= movement_direction(movement.movement_type) == "in" ? "+" : "−" %><%= movement.quantity %>
+            </strong>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="muted">No movements yet. Open a product and register a receipt.</p>
+    <% end %>
+  </div>
+</section>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" data-controller="theme">
+  <head>
+    <title><%= content_for?(:title) ? "#{yield(:title)} · Stockly" : "Stockly" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%236366f1'/><path d='M9 12l7-4 7 4v8l-7 4-7-4z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/></svg>">
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <%= link_to root_path, class: "brand" do %>
+          <span class="brand__mark">▣</span><span class="brand__name">Stockly</span>
+        <% end %>
+        <nav class="nav">
+          <%= nav_link "Dashboard", root_path, "▦" %>
+          <%= nav_link "Products", products_path, "▤" %>
+          <%= nav_link "Categories", categories_path, "◈" %>
+          <%= nav_link "Receive stock", new_receipt_path, "⇩" %>
+        </nav>
+        <button type="button" class="theme-toggle" data-action="theme#toggle" aria-label="Toggle dark mode">
+          <span data-theme-target="label">Theme</span>
+        </button>
+      </aside>
+      <main class="main">
+        <%= render "shared/flash" %>
+        <%= yield %>
+      </main>
+    </div>
+  </body>
+</html>

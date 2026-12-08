@@ -1,0 +1,26 @@
+<% content_for :title, "Categories" %>
+<header class="page-head">
+  <div><h1>Categories</h1><p class="muted">Group products so they're easy to find.</p></div>
+  <%= link_to "+ New category", new_category_path, class: "btn btn--primary" %>
+</header>
+
+<% if @categories.any? %>
+  <section class="cards">
+    <% @categories.each do |category| %>
+      <article class="card category" style="--accent: <%= category.color %>">
+        <div class="category__bar"></div>
+        <h2><%= category.name %></h2>
+        <p class="muted"><%= category.description.presence || "No description" %></p>
+        <p><span class="pill"><%= pluralize(category.products_count, "product") %></span></p>
+        <div class="actions">
+          <%= link_to "Products", products_path(category_id: category.id), class: "btn btn--ghost" %>
+          <%= link_to "Edit", edit_category_path(category), class: "btn btn--ghost" %>
+          <%= button_to "Delete", category_path(category), method: :delete, class: "btn btn--danger-ghost",
+                form: { data: { turbo_confirm: "Delete #{category.name}?" } } %>
+        </div>
+      </article>
+    <% end %>
+  </section>
+<% else %>
+  <section class="empty"><h2>No categories yet</h2><%= link_to "Create the first one", new_category_path, class: "btn btn--primary" %></section>
+<% end %>

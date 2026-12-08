@@ -1,0 +1,58 @@
+<% content_for :title, @product.name %>
+<header class="page-head">
+  <div>
+    <p class="muted"><%= link_to "Products", products_path %> / <span class="mono"><%= @product.sku %></span></p>
+    <h1><%= @product.name %> <% unless @product.active? %><span class="pill pill--danger">Inactive</span><% end %></h1>
+    <p class="muted"><%= @product.description.presence || "No description" %></p>
+  </div>
+  <div class="actions">
+    <%= link_to "Edit", edit_product_path(@product), class: "btn btn--ghost" %>
+    <%= button_to "Delete", product_path(@product), method: :delete, class: "btn btn--danger-ghost",
+          form: { data: { turbo_confirm: "Delete #{@product.name}? Products with stock history can't be deleted." } } %>
+  </div>
+</header>
+
+<section class="stats stats--3">
+  <article class="stat"><span class="stat__label">Stock on hand</span><strong class="stat__value"><%= @stock %></strong><span class="pill pill--<%= stock_tone(@stock) %>"><%= @stock <= 0 ? "Out of stock" : (@stock <= 5 ? "Low" : "Healthy") %></span></article>
+  <article class="stat"><span class="stat__label">Unit price</span><strong class="stat__value"><%= money @product.unit_price %></strong><span class="muted">Stock value <%= money(@product.unit_price * @stock) %></span></article>
+  <article class="stat"><span class="stat__label">Category</span><strong class="stat__value stat__value--sm"><%= @product.category.name %></strong><span class="muted mono" title="Resource identifier"><%= @product.id %></span></article>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <h2>Register movement</h2>
+    <%= form_with url: product_stock_movements_path(@product), scope: :stock_movement, class: "form form--flat" do |f| %>
+      <div class="form__row">
+        <label class="field"><span>Type</span>
+          <%= f.select :movement_type, StockMovement::TYPES.map { |t| [movement_label(t), t] } %></label>
+        <label class="field"><span>Quantity</span><%= f.number_field :quantity, min: 1, step: 1, required: true, placeholder: "e.g. 25" %></label>
+      </div>
+      <div class="form__row">
+        <label class="field"><span>Reason <em>(optional)</em></span><%= f.text_field :reason, maxlength: 120 %></label>
+        <label class="field"><span>Reference <em>(optional)</em></span><%= f.text_field :reference, maxlength: 120, placeholder: "PO-2026-0043" %></label>
+      </div>
+      <%= f.submit "Register", class: "btn btn--primary" %>
+    <% end %>
+    <p class="muted hint">Receipts and positive adjustments add stock; issues and negative adjustments remove it. Stock can never go below zero.</p>
+  </div>
+
+  <div class="card">
+    <h2>History</h2>
+    <% if @movements.any? %>
+      <ul class="list">
+        <% @movements.each do |movement| %>
+          <li>
+            <span class="dot dot--<%= movement_direction(movement.movement_type) %>"></span>
+            <span class="list__title"><%= movement_label(movement.movement_type) %></span>
+            <span class="muted"><%= [movement.reason, movement.reference].compact_blank.join(" · ").presence || l(movement.created_at, format: :short) %></span>
+            <strong class="<%= movement_direction(movement.movement_type) == 'in' ? 'text-ok' : 'text-danger' %>">
+              <%= movement_direction(movement.movement_type) == "in" ? "+" : "−" %><%= movement.quantity %>
+            </strong>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="muted">No stock yet. Register a receipt to add the first units.</p>
+    <% end %>
+  </div>
+</section>

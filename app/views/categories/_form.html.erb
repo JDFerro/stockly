@@ -1,0 +1,10 @@
+<%= form_with model: category, class: "form card" do |f| %>
+  <%= render "shared/errors", record: category %>
+  <label class="field"><span>Name</span><%= f.text_field :name, required: true, autofocus: true, maxlength: 60 %></label>
+  <label class="field"><span>Description</span><%= f.text_field :description, maxlength: 255 %></label>
+  <label class="field"><span>Color</span><%= f.color_field :color, class: "color-input" %></label>
+  <div class="actions">
+    <%= f.submit class: "btn btn--primary" %>
+    <%= link_to "Cancel", categories_path, class: "btn btn--ghost" %>
+  </div>
+<% end %>
